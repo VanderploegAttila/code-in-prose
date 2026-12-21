@@ -2,13 +2,19 @@
 
 A contract describes what a caller can rely on when it uses a service or calls a function.
 
-Before proposing a new operation, search the index by name and purpose. Check whether an existing contract meets the caller’s needs, including defaults and failure behaviour.
+## Which functions need a contract?
+
+Specify each interface between components. When a function defines that boundary, write its contract once and link to it from the architecture.
+
+Inside a component, leave functions unspecified by default. Ask **“What would go wrong if the AI replaced this function and still honoured the component’s contract?”** If a shared rule keeps diverging across callers, you might require one function to implement it. If a helper just maps a database row to a domain object, its shape can usually change freely.
+
+Search both the index and the code for reusable behaviour. A useful function may have no index entry. Check defaults and failure behaviour before proposing a new contract.
 
 ## Writing a contract
 
 Start with the actual interface or function declaration. Describe the inputs, expected results, failures and relevant dependencies. Specify an internal interaction only when changing it would break a guarantee.
 
-Give every interface and function an independently understandable contract, including private helpers and functions that delegate a single call. Index them by name and purpose. When a function defines a component boundary, write its contract once and link to it from the architecture.
+Make each agreed contract understandable on its own. Index it by name and purpose. For an internal function, explain why the boundary contract alone is insufficient. Revisit that reason as models improve. Get approval before retiring a contract or changing any agreed test cases.
 
 Organize contracts under `code/contracts/` according to the project’s architecture. Several contracts can share a page.
 
@@ -37,7 +43,7 @@ class MaterialService:
 
 ## Choosing test cases
 
-Ask what failure each proposed test would catch that existing checks would miss.
+Ask what failure each proposed test would catch that existing checks would miss. If a unit test would require a particular internal function to exist, discuss whether that function needs a contract before proposing the two together.
 
 - The [restart scenario](../examples/material-lookup/specifications/business/rules/persistent-identity.md) needs the real application and database. Keep this integration test specification with its business rule.
 - To check how the API maps a missing item to HTTP 404, substitute the service and inspect the response. That check cannot establish that a real lookup works after a restart.

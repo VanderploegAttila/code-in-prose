@@ -32,7 +32,7 @@ Code specifications define the building blocks and practices the AI must use whe
 
 A **contract** describes what a caller can rely on. Both a request to `GET /materials/{id}` and a call to `MaterialService.get_material` have contracts. If a function itself defines an interface between components, specify it once and link to that contract from the architecture.
 
-The AI uses the acceptance scenarios and architecture to propose which functions to reuse, extend or create. Specify [each function and its unit test cases](contracts.md#choosing-test-cases) together. One function can serve several business rules.
+Inside a component, [specify a function only when its contract matters](contracts.md#which-functions-need-a-contract). Agree on that function and its [unit test cases](contracts.md#choosing-test-cases) together. The AI can explain the rest of the design in conversation.
 
 ## Directory structure
 
@@ -52,20 +52,20 @@ specifications/
     └── conventions/
 ```
 
-Keep interfaces and functions together under `code/contracts/`. Let the architecture of the project determine how to organize them. A small application might use a single file. A larger one might group contracts by component.
+Keep boundary contracts and any selected internal function contracts together under `code/contracts/`. Let the architecture of the project determine how to organize them. A small application might use a single file. A larger one might group contracts by component.
 
 Keep integration test specifications with their business rules and unit test specifications with their functions.
 
 ## What the AI can decide
 
-You can [approve the complete function and test plan as a batch](../workflows/development.md#before-writing-code) without examining each specification individually. You authorize implementation separately. The AI can decide how to carry out the plan within the agreed constraints.
+You can [approve the complete contract and test plan as a batch](../workflows/development.md#before-writing-code). The plan may need no new internal contracts. You authorize implementation separately.
 
-For example, `MaterialService.get_material` must call the repository exactly once and return the same result object. The AI can decide whether to store that result in a local variable first.
+For example, the API relies on the `MaterialService.get_material` contract. The service must call the repository exactly once and return the same result object. Within the database layer, the AI can introduce, combine or remove helpers for mapping rows without separate specifications or index entries.
 
 ## Finding the right contract
 
 Use ordinary Markdown, relative links and the same names as the code. Keep a short index in the application’s `docs/README.md`. Link goals to rules, follow the project’s chosen architecture layout, index contracts by interface or qualified function name and purpose, and group conventions by scope.
 
-A rule can stand on its own before any function exists. During [rectification](../workflows/rectification.md), add or verify links from the rule to the operations that satisfy it. Search for other callers and affected rules. Check the implementation against the tests, contracts, rules and original goal.
+A rule can stand on its own before any function exists. During [rectification](../workflows/rectification.md), add or verify links from the rule to the contracts that satisfy it. Search for other callers and affected rules. Check the implementation against the tests, contracts, rules and original goal.
 
 A task records the work. Keep the decisions that must outlive it in the application specification.
