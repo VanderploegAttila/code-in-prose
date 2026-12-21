@@ -1,0 +1,5 @@
+/.local/
+/.local-review/
+__pycache__/
+*.py[cod]
+.venv/
