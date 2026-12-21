@@ -40,6 +40,8 @@ I expect AI to improve considerably in this respect. However, I suspect that pre
 
 ## Stable contracts
 
+My ideal is for a systems architect to design the application with AI and leave the programming to it. I want the AI to challenge my assumptions, suggest alternatives and explain how the pieces fit together.
+
 I start by identifying which parts of the system should be able to change independently. For each service, I include its interface in the specification, along with the behaviour other parts of the system rely on. Together, they form a contract. **The AI must ask for and receive my approval before changing that contract.**
 
 I can treat a service as a black box. As long as its replacement honours the contract and passes the agreed tests, I can discard the implementation and have the AI rebuild it without changing anything that calls it.
@@ -50,30 +52,44 @@ Now that we’ve decided to create specifications, we need to figure out what fo
 
 This is where Code in Prose draws inspiration from functional programming and test-driven development.
 
-For a function, I write down its interface, including any relevant dependencies, followed by a series of inputs and the outputs I expect for each. These examples are the test cases. We agree on them before the AI writes the implementation.
+When I specify a function, I write down its interface and any relevant dependencies, followed by examples of inputs and the outputs I expect. Those examples are the test cases. We agree on them before the AI writes the implementation.
 
 ### The business contract and the programmer’s contract
 
 **The business contract** defines what the application must achieve. We break business goals down into business rules. Each rule’s [acceptance scenarios](examples/README.md) serve as its integration test specifications. This allows us to agree on both the intended outcome and how we will verify it.
 
-**The programmer’s contract** defines the functions, their interfaces and their associated unit tests. Its purpose is to encourage reuse, prevent unnecessary complexity and give the programmer control over the internal design of the application.
+**The programmer’s contract** defines what one component can rely on from another. Inside a component, I leave the design to the AI by default. If the AI keeps implementing the same rule in several places, I might specify one shared function and agree on its unit tests.
 
-The function specifications follow naturally from the integration test specifications. To satisfy a business rule, the AI examines the existing functions, identifies what it can reuse or extend and proposes any additional interfaces it needs. Each proposal includes the relevant test cases.
+I see these extra function specifications as a concession to what today’s models can reliably do. As models improve, I want to be able to remove them without weakening the guarantees at the boundary.
 
-The AI specifies every function, including private helpers, so it can rebuild the service later. For a prototype, I might approve the whole batch without reading each specification. For a core service, I might examine every interface and test case.
-
-I can come back to those specifications later to spot overlaps and combine functions without reading the entire implementation.
-
-**The business contract protects the intended outcome. The programmer’s contract gives us control over the quality of the design.**
+**I want the AI to explain more than I ask it to preserve.** In the [material lookup example](examples/material-lookup/README.md#the-design-conversation), I want to know how a request reaches the database. I don’t need a permanent contract for a helper that converts a row into an object.
 
 ## The workflow
 
 1. **Define the business goals.** Establish what we want to achieve.
-2. **Write the specification.** Agree on the rules and acceptance scenarios. I review and approve the complete function and test plan.
+2. **Write the specification.** The AI walks me through its proposed design and the choices that matter. I approve the rules, contracts and test cases together.
 3. **Implement the specification.** I separately authorize the AI to write the code and tests.
-4. **Review the implementation.** I review the code and the AI checks it against the specification.
+4. **Review the implementation.** The AI explains how it works, where it departed from the proposal and why. I review the code and the AI checks it against the specification.
 5. **Resolve differences.** The AI corrects the implementation or proposes a change to the specification for my approval.
 6. **Repeat** until the business goals are met.
+
+## Am I reinventing waterfall?
+
+Yes, that’s a real risk. Agreeing on a design before writing code can prevent rework. It can also delay the first working example that would have shown me I was wrong.
+
+Suppose I approve twenty function signatures before I find out whether a customer expects one search result per order line or one per physical item. I’ve just made a wrong guess expensive to undo.
+
+I work on one goal at a time and revisit the specification as I learn from the implementation. Even so, every decision I write down costs time to agree on, review and keep in sync with the code. For a short-lived experiment, that cost can outweigh the benefit.
+
+**Does it cost less to maintain these decisions than to keep rediscovering them?** That’s the question I want to answer by using Code in Prose on real projects.
+
+## Other risks
+
+- **Specifications can drift.** If the code changes and the specification falls behind, a future AI could faithfully reintroduce a bug I already fixed.
+- **False confidence.** The AI can make the same mistake in the specification, the code and the tests. I want to check the expected outcome with someone who understands the problem.
+- **The compiler analogy has limits.** The same prose can produce different implementations. Two versions can pass the same tests and still behave differently in a case I overlooked.
+- **Privacy.** Publishing a conversation can expose more than I intended. Tasks recorded in Git include transcripts by default unless I [opt out](workflows/task-management.md#recording-conversation-privacy). Even a careful [privacy review](workflows/publication.md#ai-transcript-privacy-review) can miss sensitive details.
+- **Adoption.** Someone who wants to try writing specifications may already have a good way to manage tasks and publish code. Asking them to change all three at once makes the method harder to try.
 
 ## What I hope to achieve
 
