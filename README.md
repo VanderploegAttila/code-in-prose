@@ -6,11 +6,15 @@ I created this repository to document my methodology for organizing my work as a
 
 ## Getting started
 
-1. Clone this repository.
-2. Open it in Codex and start a new chat.
-3. Ask Codex to **“Follow the instructions in [`workflows/project-initialization.md`](workflows/project-initialization.md) to set up a new project.”**
+Open an empty project folder in Codex, start a new chat and paste this line.
 
-Follow the prompts.
+```text
+Initialize this project using https://github.com/VanderploegAttila/code-in-prose
+```
+
+Follow the prompts. You don’t need to clone Code in Prose first.
+
+**For Codex.** Use the open folder for the application. Read and follow [project initialization](workflows/project-initialization.md) from this repository before making changes. Install Code in Prose only as the application’s `methodology/` submodule. Keep the application’s Git history and remote separate.
 
 ## 1. Code is approaching prose
 
