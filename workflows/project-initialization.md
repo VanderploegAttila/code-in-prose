@@ -1,10 +1,18 @@
 # Start an application
 
-Use Git and a full clone. The bundled tools use Python 3.10 or later with no extra packages. [Transcript export](task-management.md#transcript-checkpoints) also needs the Codex CLI on PATH with access to local chat history and support for [listing turns](https://learn.chatgpt.com/docs/app-server#list-thread-turns). The [example](../examples/README.md) needs no tools or personal skills.
+The user can open an empty folder in Codex and send a single line.
+
+```text
+Initialize this project using https://github.com/VanderploegAttila/code-in-prose
+```
+
+Treat the open folder as the application root. The URL identifies the methodology. Never clone it into the application root, set it as the application’s `origin` or require a sibling checkout. [Pin it as a submodule](#pin-the-methodology) after the setup decisions below.
+
+Use Git with full history. The bundled tools use Python 3.10 or later with no extra packages. [Transcript export](task-management.md#transcript-checkpoints) also needs the Codex CLI on PATH with access to local chat history and support for [listing turns](https://learn.chatgpt.com/docs/app-server#list-thread-turns). The [example](../examples/README.md) needs no tools or personal skills.
 
 ## First conversation
 
-Guide the user through setup one decision at a time. Run the Git commands for them.
+Guide the user through setup one decision at a time. Run the Git commands for them. Check the folder and read the instructions before writing files. Wait for the user’s answers before initializing Git or creating a repository.
 
 Offer dictation correction once at setup. “Would you like me to check unclear dictation with you before acting on it? You can say ‘turn off dictation correction’ at any time.” Enable it only on acceptance. If enabled, show a complete proposed reading of unclear speech and wait for confirmation. After a rejection clarify the disputed part. Turn it off immediately when asked.
 
@@ -14,11 +22,27 @@ Explain the [transcript default and opt-out](publication.md#conversation-privacy
 
 ## Choose the application folder
 
-If the chat starts in the Code in Prose clone, ask what to call the application and where to put it. Use any details the user already gave you. Choose a folder outside the clone, such as a folder alongside it. Keep the clone unchanged.
+For an empty folder, stay in it. If the folder is inside another Git worktree, confirm the intended project root before proceeding. If the user started in a standalone Code in Prose clone instead, ask where to create the application outside that clone and leave the clone unchanged.
 
 Resolve the destination before writing anything. If a proposed new folder already contains files, ask whether to work on that project or choose another folder. For an existing application, read its instructions and check its Git root and working state. If it already uses Code in Prose, [resume with its pinned version](#clone-and-resume).
 
-For a new setup from a published Code in Prose clone, use its checked-out commit (`git -C "<path to Code in Prose>" rev-parse HEAD`) as the default revision. Verify that the revision is available from the public repository and contains this guide. If only an unpublished draft is available, leave the application untouched, explain why it cannot yet use that revision and offer the [material lookup walkthrough](../examples/material-lookup/README.md) instead.
+## Read the setup instructions from GitHub
+
+For a new project started with the URL, get the full commit ID from the first column of the following command.
+
+```sh
+git ls-remote https://github.com/VanderploegAttila/code-in-prose.git refs/heads/main
+```
+
+Use that commit as `REVIEWED_REVISION` throughout setup. Read `AGENTS.md`, this guide and the linked instructions you need from the same revision. For example, replace `REVIEWED_REVISION` in the following URL with the full commit ID.
+
+```text
+https://raw.githubusercontent.com/VanderploegAttila/code-in-prose/REVIEWED_REVISION/workflows/project-initialization.md
+```
+
+If raw files are unavailable, use a temporary bare Git repository outside the application and read files with `git show` at the same commit. If you cannot verify the revision or read its instructions, explain what failed and leave the application untouched.
+
+For setup from an existing standalone clone, default to its checked-out commit if it is published and contains this guide. For an application that already has a pin, [use that pin](#clone-and-resume).
 
 ## Check compatibility
 
@@ -29,7 +53,7 @@ Before changing the application, check how the existing workflow fits Code in Pr
 3. For a genuine conflict, explain the two instructions and what each would change. Ask the user which to apply to this project before taking the affected action. For example, if a Git skill pushes automatically, resolve how to preserve review of the exact push before using it. Continue unrelated work.
 4. Record agreed project decisions in the application’s root `AGENTS.md` when [writing application files](#application-files). Include only what a future chat needs to follow the decision. Keep private instructions and machine-specific details out of Git.
 
-For a new project, create the chosen folder if needed and verify that it is empty. Run all application commands from the application root. If the chat cannot write there, help the user open that folder in Codex and give them the full path to this guide and the next step.
+For a new project, create the chosen folder if needed and verify that it is empty. Run all application commands from the application root. If the chat cannot write there, help the user open that folder in Codex and give them the setup prompt and the next step.
 
 ## Choose the GitHub repository
 
@@ -56,7 +80,7 @@ Once the application has a Git repository, add the agreed application remote wit
 
 Set up the methodology in the primary checkout (the first entry in `git worktree list --porcelain`). Preserve existing work. If the checkout is busy, wait until it is available or use a separate full clone. If the application remote has `main`, [start the setup task from freshly fetched `origin/main`](task-management.md#new-task-branches). For an empty remote, use the initial `task/` branch or create one from the existing local project you agreed to publish. Write the setup task record on that branch before editing the application.
 
-Add the submodule from the application root. Replace `REVIEWED_REVISION` with the selected tag or commit.
+Add the submodule from the application root. Replace `REVIEWED_REVISION` with the [commit used to read the instructions](#read-the-setup-instructions-from-github). Keep that commit even if `main` has advanced.
 
 ```sh
 git submodule add https://github.com/VanderploegAttila/code-in-prose.git methodology
@@ -64,7 +88,7 @@ git -C methodology checkout --detach REVIEWED_REVISION
 git add .gitmodules methodology
 ```
 
-Check that the revision contains the workflow files before proceeding. Include the pinned reference in the application commit.
+Verify that `git -C methodology rev-parse HEAD` and the staged submodule entry in `git ls-files --stage -- methodology` both identify the selected commit. Check that its workflow files are readable. Use the pinned files from now on and include the submodule reference in the application commit.
 
 ## Application files
 
